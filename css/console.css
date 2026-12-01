@@ -32,10 +32,10 @@ html.page-app textarea.form-control {
 html.page-app .radio label {
   font-weight: normal;
 }
-html.page-app .batched-section {
+html.page-app .batch-section {
   margin-top: 1.25rem;
 }
-html.page-app .batched-section:first-of-type {
+html.page-app .batch-section:first-of-type {
   margin-top: 0;
 }
 html.page-app pre.console-log {

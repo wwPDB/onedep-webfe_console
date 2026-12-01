@@ -145,9 +145,9 @@
       ]
     },
     {
-      slug: "batched-operations",
-      title: "Batched operations",
-      navTitle: "Batched operations",
+      slug: "batch-operations",
+      title: "Batch operations",
+      navTitle: "Batch operations",
       blurb: "Archive edits. A set-level procedure can use the whole list. A per-entry procedure runs on each deposition on its own.",
       sections: [
         {
@@ -390,7 +390,7 @@
     if (!group.sections) return actionCardsHtml(group.actions || []);
     var html = "";
     group.sections.forEach(function (section) {
-      html += '<h4 class="batched-section">' + escapeHtml(section.title) + "</h4>";
+      html += '<h4 class="batch-section">' + escapeHtml(section.title) + "</h4>";
       if (section.blurb) html += '<p class="text-muted">' + escapeHtml(section.blurb) + "</p>";
       html += actionCardsHtml(section.actions || []);
     });
