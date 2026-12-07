@@ -157,7 +157,7 @@
             {
               id: "make_related_entries",
               title: "Make related entries",
-              description: "Cross-links the whole set in pdbx_database_related. Dry run first. Write adds a new model version for entries that change.",
+              description: "Cross-links the whole set in pdbx_database_related. Dry run first. Write adds a new model version for entries that change and kills any running WF for those entries.",
               implemented: true
             }
           ]
@@ -733,7 +733,8 @@
       html += '<div class="alert alert-danger hidden" id="related-write-error"></div>';
       html +=
         '<p><button type="button" class="btn btn-primary" id="related-write">Write</button> ';
-      html += '<span class="help-block">Writes a new model version for entries that would change. Reload and ValMod stay on their own actions.</span></p>';
+      html +=
+        '<span class="help-block">Writes a new model version for entries that would change and kills the WF for those entries. You will have to restart the WF yourself.</span></p>';
     } else if (
       job.action_id === "make_related_entries" &&
       extra.dry_run &&
@@ -752,11 +753,24 @@
     var writeBtn = $("related-write");
     if (writeBtn) {
       writeBtn.addEventListener("click", function () {
-        var count = (job.deposition_ids || []).length;
+        var changing = (job.rows || []).filter(function (row) {
+          return row.outcome === "would_update";
+        });
+        var count = changing.length || (job.deposition_ids || []).length;
+        var ids = changing
+          .map(function (row) {
+            return row.deposition_id;
+          })
+          .filter(Boolean);
+        var idBit = ids.length ? " (" + ids.join(", ") + ")" : "";
+        // Same idea as WFM CIF editor: writing archive kills WF; annotator must restart.
         var message =
-          "Write related-entry rows into the archive for " +
+          "Writing related-entry rows will kill the WF for " +
           count +
-          " depositions? Each entry that changes gets a new model version.";
+          " deposition" +
+          (count === 1 ? "" : "s") +
+          idBit +
+          ". Each entry that changes gets a new model version. You will have to restart the WF yourself - do you want to continue?";
         if (!window.confirm(message)) return;
         writeBtn.disabled = true;
         post("/console_start", {
