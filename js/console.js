@@ -75,6 +75,21 @@
       ]
     },
     {
+      slug: "sequence-module",
+      title: "Sequence Module",
+      navTitle: "Sequence",
+      blurb: "Open SeqMod, Save Assignments, then All Done.",
+      actions: [
+        {
+          id: "seqmod_save_and_done",
+          title: "Open SeqMod, Save Assignments, and All Done",
+          description:
+            "Opens waiting SeqMod, loads default selections, Save Assignments, then All Done (closes completed). Skips IDs that are not waiting at SeqMod. Uses default reference selections only.",
+          implemented: true
+        }
+      ]
+    },
+    {
       slug: "send-template-message",
       title: "Communication Module",
       navTitle: "Communication",
