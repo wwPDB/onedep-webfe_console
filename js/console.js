@@ -52,12 +52,18 @@
       slug: "annotation-module",
       title: "Annotation Module",
       navTitle: "Annotation",
-      blurb: "Open AnnMod and Finish, or assign all monomers then Finish.",
+      blurb: "Open AnnMod and Finish, or assign assemblies then Finish.",
       actions: [
         {
           id: "annmod_finish",
           title: "Open AnnMod and Finish",
           description: "Opens waiting AnnMod for each ID, then Finish. Skips IDs that are not waiting at AnnMod.",
+          implemented: true
+        },
+        {
+          id: "annmod_assign_whole_molecule",
+          title: "Open AnnMod, assign whole molecule as one assembly, and Finish",
+          description: "Opens waiting AnnMod, assigns the whole molecule as one assembly, then Finish in that session.",
           implemented: true
         },
         {
