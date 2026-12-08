@@ -145,7 +145,7 @@
         {
           id: "set_auth_validation_letter",
           title: "Set to AUTH and send Validation Letter",
-          description: "Sets AUTH (approval unassigned). Letter is optional; uncheck to AUTH only.",
+          description: "Sets AUTH (approval unassigned). Letter and Remove from my TO DO are optional checkboxes.",
           implemented: true
         }
       ]
@@ -524,6 +524,11 @@
     if (act.id === "set_auth_validation_letter") {
       html +=
         '<div class="checkbox"><label><input type="checkbox" name="send_letter" value="yes" checked /> Send Validation Letter after AUTH</label></div>';
+      var removeChecked = session && session.auth_remove_from_todo_default ? " checked" : "";
+      html +=
+        '<div class="checkbox"><label><input type="checkbox" name="remove_from_todo" value="yes"' +
+        removeChecked +
+        " /> Remove from my TO DO</label></div>";
     }
     if (act.id === "send_template_message") {
       html += "<p><strong>Template</strong></p>";
@@ -595,6 +600,9 @@
       }
       if (act.id === "set_auth_validation_letter") {
         fields.send_letter = form.querySelector('input[name="send_letter"]:checked') ? "yes" : "no";
+        fields.remove_from_todo = form.querySelector('input[name="remove_from_todo"]:checked')
+          ? "yes"
+          : "no";
       }
       if (act.id === "send_template_message") {
         var tmpl = form.querySelector('input[name="message_template_id"]:checked');
@@ -825,7 +833,9 @@
       sessionid: data.sessionid,
       annotator: data.annotator,
       first_name: data.first_name || "",
-      last_name: data.last_name || ""
+      last_name: data.last_name || "",
+      site_id: data.site_id || "",
+      auth_remove_from_todo_default: !!data.auth_remove_from_todo_default
     });
     renderHeader();
     renderNav();
