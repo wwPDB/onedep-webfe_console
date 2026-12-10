@@ -120,9 +120,57 @@
       slug: "deposition-interface",
       title: "Deposition Interface",
       navTitle: "DepUI",
-      blurb: "Complete DepUI and submit stays on Playwright.",
+      blurb: "WFM Summary DepUI overrides. Lock/Unlock and Complete DepUI stay deferred.",
       actions: [
-        { id: "complete_depui_submission", title: "Complete DepUI and submit", description: "Deferred.", implemented: false }
+        {
+          id: "allow_submit",
+          title: "Allow submit",
+          description:
+            "Same as WFM Summary Allow submit: writes submitOK.pkl so the depositor can submit incomplete data. Skips IDs already allowed.",
+          implemented: true,
+          confirm:
+            "Are you sure you want to do this, it will allow a depositor to submit incomplete data"
+        },
+        {
+          id: "block_submit",
+          title: "Block submit",
+          description:
+            "Same as WFM Summary Block submit: removes submitOK.pkl so incomplete submission is blocked again. Skips IDs already blocked.",
+          implemented: true,
+          confirm:
+            "Are you sure you want to do this, it will block submission if incomplete (this is normal)"
+        },
+        {
+          id: "allow_upload",
+          title: "Allow upload",
+          description:
+            "Same as WFM Summary Allow upload: writes uploadOK.pkl so the depositor can continue after a bad/incomplete upload. Skips IDs already allowed.",
+          implemented: true,
+          confirm: "Are you sure you want to do this, it will allow a depositor to upload bad data"
+        },
+        {
+          id: "prevent_upload",
+          title: "Prevent upload",
+          description:
+            "Same as WFM Summary Prevent upload: removes uploadOK.pkl so bad uploads block DepUI editing again. Skips IDs already prevented.",
+          implemented: true,
+          confirm: "Are you sure you want to do this, it will prevent a depositor to upload bad data"
+        },
+        {
+          id: "rerun_depwf",
+          title: "Rerun depWF",
+          description:
+            "Same as WFM Summary Rerun depWF: re-queues deposition-phase workflow (ligands/validation on upload). Does not work for annotation workflows.",
+          implemented: true,
+          confirm:
+            "Are you sure you want to do this, it will restart the deposition WF (it will not work for annotation)"
+        },
+        {
+          id: "complete_depui_submission",
+          title: "Complete DepUI and submit",
+          description: "Deferred.",
+          implemented: false
+        }
       ]
     },
     {
@@ -636,6 +684,7 @@
         fields.em_content_type = emType ? emType.value : "";
         fields.dry_run = "yes";
       }
+      if (act.confirm && !window.confirm(act.confirm)) return;
       var btn = form.querySelector('[type=submit]');
       btn.disabled = true;
       post("/console_start", fields)
