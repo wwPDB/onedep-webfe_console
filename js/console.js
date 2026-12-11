@@ -118,7 +118,7 @@
         {
           id: "suppress_title_authors",
           title: "Suppress title and authors",
-          description: "Marks title and authors as suppressed in DepUI entry details.",
+          description: "Sets title and authors suppression on the Release status page (Y or N).",
           implemented: true
         },
         {
@@ -612,6 +612,13 @@
         '<div class="radio"><label><input type="radio" name="notes_flag" value="enable" checked /> Enable</label></div>';
       html += '<div class="radio"><label><input type="radio" name="notes_flag" value="disable" /> Disable</label></div>';
     }
+    if (act.id === "suppress_title_authors") {
+      html += "<p><strong>Title and authors suppression</strong></p>";
+      html +=
+        '<div class="radio"><label><input type="radio" name="title_suppression" value="Y" checked /> Y — suppress title and authors</label></div>';
+      html +=
+        '<div class="radio"><label><input type="radio" name="title_suppression" value="N" /> N — do not suppress</label></div>';
+    }
     var submitLabel = act.id === "make_related_entries" ? "Dry run" : "Start run";
     html += '<input class="btn btn-primary" type="submit" value="' + submitLabel + '" />';
     html += "</fieldset></form>";
@@ -727,6 +734,9 @@
     }
     if (extra.send_letter_label) {
       html += "<p><strong>AUTH</strong> " + escapeHtml(extra.send_letter_label) + "</p>";
+    }
+    if (extra.title_suppression_label) {
+      html += "<p><strong>Suppression</strong> " + escapeHtml(extra.title_suppression_label) + "</p>";
     }
     if (extra.mode_label) {
       html += "<p><strong>Mode</strong> " + escapeHtml(extra.mode_label);
