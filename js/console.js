@@ -83,13 +83,13 @@
         {
           id: "add_internal_note",
           title: "Add internal note",
-          description: "Writes a notes-from-annotator CIF note. No depositor email.",
+          description: "Writes a notes-from-annotator CIF note. No depositor email. Optional WFM notes star.",
           implemented: true
         },
         {
           id: "set_internal_notes_flag",
           title: "Enable or disable internal notes",
-          description: "Sets NOTES_FLAGGING_STATUS (the WFM star). Skips IDs already in that state.",
+          description: "Sets NOTES_FLAGGING_STATUS and rebuilds the WFM notify flags (yellow notes star).",
           implemented: true
         },
         { id: "unlock_depui", title: "Unlock DepUI", description: "Stays on Playwright for now.", implemented: false }
@@ -612,6 +612,9 @@
       html += '<input id="note_subject" name="note_subject" class="form-control" type="text" required /></div>';
       html += '<div class="form-group"><label class="control-label" for="note_body">Note</label>';
       html += '<textarea id="note_body" name="note_body" class="form-control" required></textarea></div>';
+      html += '<div class="checkbox"><label>';
+      html += '<input type="checkbox" id="enable_notes_flag" name="enable_notes_flag" value="yes" checked /> ';
+      html += "Enable notes flag in WFM after adding</label></div>";
     }
     if (act.id === "set_internal_notes_flag") {
       html += "<p><strong>Notes flag</strong></p>";
@@ -679,6 +682,7 @@
       if (act.id === "add_internal_note") {
         fields.note_subject = $("note_subject").value;
         fields.note_body = $("note_body").value;
+        fields.enable_notes_flag = $("enable_notes_flag").checked ? "yes" : "no";
       }
       if (act.id === "set_internal_notes_flag") {
         var flag = form.querySelector('input[name="notes_flag"]:checked');
