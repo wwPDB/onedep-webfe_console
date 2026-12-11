@@ -99,9 +99,70 @@
       slug: "deposition-interface",
       title: "Deposition Interface",
       navTitle: "DepUI",
-      blurb: "Complete DepUI and submit stays on Playwright.",
+      blurb: "DepUI completion steps via deposit helpers (no browser).",
       actions: [
-        { id: "complete_depui_submission", title: "Complete DepUI and submit", description: "Deferred.", implemented: false }
+        {
+          id: "complete_depui_submission",
+          title: "Complete DepUI and submit",
+          description:
+            "Suppress title/authors, accept assemblies, download and accept validation, accept terms, recalculate progress, then submit if progress is 100%. Skips ligand of interest.",
+          implemented: true
+        },
+        {
+          id: "complete_depui_submission_with_ccd",
+          title: "Complete DepUI and submit (with LOI)",
+          description:
+            "Same as Complete DepUI and submit, and declares ligand(s) of interest for each D_id,CCD[,CCD...] line.",
+          implemented: true
+        },
+        {
+          id: "suppress_title_authors",
+          title: "Suppress title and authors",
+          description: "Marks title and authors as suppressed in DepUI entry details.",
+          implemented: true
+        },
+        {
+          id: "accept_assemblies",
+          title: "Accept assemblies",
+          description: "Accepts suggested assemblies in DepUI.",
+          implemented: true
+        },
+        {
+          id: "declare_ligand_of_interest",
+          title: "Declare ligand of interest",
+          description: "Declares one or more CCDs as ligands of interest for each D_id,CCD[,CCD...] line.",
+          implemented: true
+        },
+        {
+          id: "download_preliminary_validation",
+          title: "Download preliminary validation",
+          description: "Records that the preliminary validation report was downloaded.",
+          implemented: true
+        },
+        {
+          id: "accept_preliminary_validation",
+          title: "Accept preliminary validation",
+          description: "Accepts the preliminary validation report in DepUI.",
+          implemented: true
+        },
+        {
+          id: "accept_terms",
+          title: "Accept terms and conditions",
+          description: "Accepts DepUI terms and marks the summary page complete.",
+          implemented: true
+        },
+        {
+          id: "recalculate_depui_progress",
+          title: "Recalculate DepUI progress",
+          description: "Recalculates progress for all DepUI pages (fixes stale Collection source).",
+          implemented: true
+        },
+        {
+          id: "submit_deposition",
+          title: "Submit deposition",
+          description: "Runs DepUI submit for each ID. Does not complete earlier steps.",
+          implemented: true
+        }
       ]
     },
     {
@@ -458,13 +519,20 @@
     html += '<div class="alert alert-danger hidden" id="action-error"></div>';
     html += '<input type="hidden" name="action_id" value="' + escapeHtml(act.id) + '" />';
     var idPlaceholder = "D_1292156088";
+    var idLabel = "Deposition IDs";
     var idHelp = "One per line, or comma / space separated.";
     if (act.id === "make_related_entries") {
       idPlaceholder = "D_1000000001\nD_1000000002";
       idHelp = "At least two and at most 30. Deposition IDs, classic or extended PDB IDs (1abc, pdb_00001abc), or EMDB, BMRB, or SAS codes. One per line, or comma / space separated. The first submit is a dry run.";
     }
+    if (act.id === "complete_depui_submission_with_ccd" || act.id === "declare_ligand_of_interest") {
+      idLabel = "Deposition ID, CCD pairs";
+      idPlaceholder = "D_1292156088,ATP,NAD\nD_1292156089,GTP";
+      idHelp =
+        "One line per deposition: D_id,CCD or D_id,CCD1,CCD2 (space-separated also works). Same D_id on multiple lines merges CCDs.";
+    }
     html += '<div class="form-group">';
-    html += '<label class="control-label" for="deposition_ids">Deposition IDs</label>';
+    html += '<label class="control-label" for="deposition_ids">' + escapeHtml(idLabel) + "</label>";
     html +=
       '<textarea id="deposition_ids" name="deposition_ids" class="form-control" required placeholder="' +
       escapeHtml(idPlaceholder) +
