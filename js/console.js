@@ -90,6 +90,21 @@
       ]
     },
     {
+      slug: "transformer-module",
+      title: "Transformer Module",
+      navTitle: "TransMod",
+      blurb: "Open TransMod, merge exact MATCH modified residues, then Finish.",
+      actions: [
+        {
+          id: "transmod_merge_match_and_finish",
+          title: "Open TransMod, merge MATCH-modified residues, and Finish",
+          description:
+            "Opens waiting TransMod/TransModUI, merges standard amino acid + modification pairs with a unique exact MATCH hit, then Finish. Skips CLOSE MATCH / SUBSTRUCTURE and multi-MATCH instances. Skips IDs that are not waiting at TransMod.",
+          implemented: true
+        }
+      ]
+    },
+    {
       slug: "send-template-message",
       title: "Communication Module",
       navTitle: "Communication",
