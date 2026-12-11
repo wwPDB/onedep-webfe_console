@@ -105,7 +105,7 @@
           id: "complete_depui_submission",
           title: "Complete DepUI and submit",
           description:
-            "Suppress title/authors, accept assemblies, download and accept validation, accept terms, recalculate progress, then submit if progress is 100%. Skips ligand of interest.",
+            "Suppress title/authors, accept assemblies, resolve ligand mismatches, download and accept validation, accept terms, recalculate progress, then submit if progress is 100%. Skips ligand of interest.",
           implemented: true
         },
         {
@@ -131,6 +131,13 @@
           id: "declare_ligand_of_interest",
           title: "Declare ligand of interest",
           description: "Declares one or more CCDs as ligands of interest for each D_id,CCD[,CCD...] line.",
+          implemented: true
+        },
+        {
+          id: "resolve_ligand_mismatches",
+          title: "Resolve ligand mismatches",
+          description:
+            "Infers ChemCompLite mismatch CCDs from the Ligands page and marks them addressed (Inspect path). Does not declare LOI or Finish.",
           implemented: true
         },
         {
