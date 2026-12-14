@@ -105,6 +105,21 @@
       ]
     },
     {
+      slug: "ligand-module",
+      title: "Ligand Module",
+      navTitle: "LigMod",
+      blurb: "Open LigMod, assign Not Assigned ligands as their current CCD, then Finish.",
+      actions: [
+        {
+          id: "ligmod_assign_as_is",
+          title: "Open LigMod, assign all ligands as is, and Finish",
+          description:
+            "Opens waiting LigMod/LigModUI, assigns each Not Assigned ligand group as its current CCD when that ID is a candidate, then Finish. Optional: Force Assign when the CCD is not in the match list. Skips IDs that are not waiting at LigMod.",
+          implemented: true
+        }
+      ]
+    },
+    {
       slug: "send-template-message",
       title: "Communication Module",
       navTitle: "Communication",
@@ -608,6 +623,12 @@
         removeChecked +
         " /> Remove from my TO DO</label></div>";
     }
+    if (act.id === "ligmod_assign_as_is") {
+      html +=
+        '<div class="checkbox"><label><input type="checkbox" name="force_assign_if_missing" value="yes" /> Force assign if CCD not in list of match</label></div>';
+      html +=
+        '<p class="help-block">Off by default. When checked, if the current CCD is not offered as a candidate, Force Assigns that CCD (validate + assign; confirmation dialog is UI-only).</p>';
+    }
     if (act.id === "send_template_message") {
       html += "<p><strong>Template</strong></p>";
       MESSAGE_TEMPLATES.forEach(function (tmpl, idx) {
@@ -679,6 +700,11 @@
       if (act.id === "set_auth_validation_letter") {
         fields.send_letter = form.querySelector('input[name="send_letter"]:checked') ? "yes" : "no";
         fields.remove_from_todo = form.querySelector('input[name="remove_from_todo"]:checked')
+          ? "yes"
+          : "no";
+      }
+      if (act.id === "ligmod_assign_as_is") {
+        fields.force_assign_if_missing = form.querySelector('input[name="force_assign_if_missing"]:checked')
           ? "yes"
           : "no";
       }
