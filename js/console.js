@@ -35,13 +35,76 @@
       slug: "deposition-interface",
       title: "depUI",
       navTitle: "depUI",
-      blurb: "DepUI completion steps.",
+      blurb: "DepUI completion steps via deposit helpers (no browser).",
       actions: [
         {
           id: "complete_depui_submission",
           title: "Complete DepUI and submit",
-          description: "Deferred.",
-          implemented: false
+          description:
+            "Suppress title/authors, accept assemblies, resolve ligand mismatches, download and accept validation, accept terms, recalculate progress, then submit if progress is 100%. Skips ligand of interest.",
+          implemented: true
+        },
+        {
+          id: "complete_depui_submission_with_ccd",
+          title: "Complete DepUI and submit (with LOI)",
+          description:
+            "Same as Complete DepUI and submit, and declares ligand(s) of interest for each D_id,CCD[,CCD...] line.",
+          implemented: true
+        },
+        {
+          id: "suppress_title_authors",
+          title: "Suppress title and authors",
+          description: "Sets title and authors suppression on the Release status page (Y or N).",
+          implemented: true
+        },
+        {
+          id: "accept_assemblies",
+          title: "Accept assemblies",
+          description: "Accepts suggested assemblies in DepUI.",
+          implemented: true
+        },
+        {
+          id: "declare_ligand_of_interest",
+          title: "Declare ligand of interest",
+          description: "Declares one or more CCDs as ligands of interest for each D_id,CCD[,CCD...] line.",
+          implemented: true
+        },
+        {
+          id: "resolve_ligand_mismatches",
+          title: "Resolve ligand mismatches",
+          description:
+            "Infers ChemCompLite mismatch CCDs from the Ligands page and marks them addressed (Inspect path). Does not declare LOI or Finish.",
+          implemented: true
+        },
+        {
+          id: "download_preliminary_validation",
+          title: "Download preliminary validation",
+          description: "Records that the preliminary validation report was downloaded.",
+          implemented: true
+        },
+        {
+          id: "accept_preliminary_validation",
+          title: "Accept preliminary validation",
+          description: "Accepts the preliminary validation report in DepUI.",
+          implemented: true
+        },
+        {
+          id: "accept_terms",
+          title: "Accept terms and conditions",
+          description: "Accepts DepUI terms and marks the summary page complete.",
+          implemented: true
+        },
+        {
+          id: "recalculate_depui_progress",
+          title: "Recalculate DepUI progress",
+          description: "Recalculates progress for all DepUI pages (fixes stale Collection source).",
+          implemented: true
+        },
+        {
+          id: "submit_deposition",
+          title: "Submit deposition",
+          description: "Runs DepUI submit for each ID. Does not complete earlier steps.",
+          implemented: true
         }
       ]
     },
@@ -208,13 +271,13 @@
         {
           id: "add_internal_note",
           title: "Add internal note",
-          description: "Writes a notes-from-annotator CIF note. No depositor email.",
+          description: "Writes a notes-from-annotator CIF note. No depositor email. Optional WFM notes star.",
           implemented: true
         },
         {
           id: "set_internal_notes_flag",
           title: "Enable or disable internal notes",
-          description: "Sets NOTES_FLAGGING_STATUS (the WFM star). Skips IDs already in that state.",
+          description: "Sets NOTES_FLAGGING_STATUS and rebuilds the WFM notify flags (yellow notes star).",
           implemented: true
         },
         { id: "unlock_depui", title: "Unlock DepUI", description: "Stays on Playwright for now.", implemented: false }
@@ -568,13 +631,20 @@
     html += '<div class="alert alert-danger hidden" id="action-error"></div>';
     html += '<input type="hidden" name="action_id" value="' + escapeHtml(act.id) + '" />';
     var idPlaceholder = "D_1292156088";
+    var idLabel = "Deposition IDs";
     var idHelp = "One per line, or comma / space separated.";
     if (act.id === "make_related_entries") {
       idPlaceholder = "D_1000000001\nD_1000000002";
       idHelp = "At least two and at most 30. Deposition IDs, classic or extended PDB IDs (1abc, pdb_00001abc), or EMDB, BMRB, or SAS codes. One per line, or comma / space separated. The first submit is a dry run.";
     }
+    if (act.id === "complete_depui_submission_with_ccd" || act.id === "declare_ligand_of_interest") {
+      idLabel = "Deposition ID, CCD pairs";
+      idPlaceholder = "D_1292156088,ATP,NAD\nD_1292156089,GTP";
+      idHelp =
+        "One line per deposition: D_id,CCD or D_id,CCD1,CCD2 (space-separated also works). Same D_id on multiple lines merges CCDs.";
+    }
     html += '<div class="form-group">';
-    html += '<label class="control-label" for="deposition_ids">Deposition IDs</label>';
+    html += '<label class="control-label" for="deposition_ids">' + escapeHtml(idLabel) + "</label>";
     html +=
       '<textarea id="deposition_ids" name="deposition_ids" class="form-control" required placeholder="' +
       escapeHtml(idPlaceholder) +
@@ -658,12 +728,22 @@
       html += '<input id="note_subject" name="note_subject" class="form-control" type="text" required /></div>';
       html += '<div class="form-group"><label class="control-label" for="note_body">Note</label>';
       html += '<textarea id="note_body" name="note_body" class="form-control" required></textarea></div>';
+      html += '<div class="checkbox"><label>';
+      html += '<input type="checkbox" id="enable_notes_flag" name="enable_notes_flag" value="yes" checked /> ';
+      html += "Enable notes flag in WFM after adding</label></div>";
     }
     if (act.id === "set_internal_notes_flag") {
       html += "<p><strong>Notes flag</strong></p>";
       html +=
         '<div class="radio"><label><input type="radio" name="notes_flag" value="enable" checked /> Enable</label></div>';
       html += '<div class="radio"><label><input type="radio" name="notes_flag" value="disable" /> Disable</label></div>';
+    }
+    if (act.id === "suppress_title_authors") {
+      html += "<p><strong>Title and authors suppression</strong></p>";
+      html +=
+        '<div class="radio"><label><input type="radio" name="title_suppression" value="Y" checked /> Y — suppress title and authors</label></div>';
+      html +=
+        '<div class="radio"><label><input type="radio" name="title_suppression" value="N" /> N — do not suppress</label></div>';
     }
     var submitLabel = act.id === "make_related_entries" ? "Dry run" : "Start run";
     html += '<input class="btn btn-primary" type="submit" value="' + submitLabel + '" />';
@@ -726,6 +806,7 @@
       if (act.id === "add_internal_note") {
         fields.note_subject = $("note_subject").value;
         fields.note_body = $("note_body").value;
+        fields.enable_notes_flag = $("enable_notes_flag").checked ? "yes" : "no";
       }
       if (act.id === "set_internal_notes_flag") {
         var flag = form.querySelector('input[name="notes_flag"]:checked');
@@ -789,6 +870,9 @@
     }
     if (extra.send_letter_label) {
       html += "<p><strong>AUTH</strong> " + escapeHtml(extra.send_letter_label) + "</p>";
+    }
+    if (extra.title_suppression_label) {
+      html += "<p><strong>Suppression</strong> " + escapeHtml(extra.title_suppression_label) + "</p>";
     }
     if (extra.mode_label) {
       html += "<p><strong>Mode</strong> " + escapeHtml(extra.mode_label);
