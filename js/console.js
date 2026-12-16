@@ -27,78 +27,14 @@
     { id: "statmod", label: "StatMod", has_run_ui: false }
   ];
 
+  // Hub order matches the batch console: depUI, depUI controls, TransMod,
+  // LigMod, SeqMod, AnnMod, Status, Communication, WFM, Level 2, then
+  // OneDep-only Batch operations.
   var GROUPS = [
     {
-      slug: "general",
-      title: "General",
-      navTitle: "General",
-      blurb: "Work Manager actions that are not tied to a specific module.",
-      actions: [
-        {
-          id: "add_to_my_todo",
-          title: "Add to my TO DO",
-          description: "Adds each deposition ID to your Work Manager To Do list.",
-          implemented: true
-        },
-        {
-          id: "remove_from_my_todo",
-          title: "Remove from my TO DO",
-          description: "Removes each deposition ID from the To Do list.",
-          implemented: true
-        }
-      ]
-    },
-    {
-      slug: "annotation-module",
-      title: "Annotation Module",
-      navTitle: "Annotation",
-      blurb: "Open AnnMod and Finish, or assign all monomers then Finish.",
-      actions: [
-        {
-          id: "annmod_finish",
-          title: "Open AnnMod and Finish",
-          description: "Opens waiting AnnMod for each ID, then Finish. Skips IDs that are not waiting at AnnMod.",
-          implemented: true
-        },
-        {
-          id: "annmod_assign_all_monomers",
-          title: "Open AnnMod, assign all monomers, and Finish",
-          description: "Opens waiting AnnMod, assigns all monomer assemblies, then Finish in that session.",
-          implemented: true
-        }
-      ]
-    },
-    {
-      slug: "send-template-message",
-      title: "Communication Module",
-      navTitle: "Communication",
-      blurb: "Letters and notes sent as you.",
-      actions: [
-        {
-          id: "send_template_message",
-          title: "Send template message",
-          description: "Sends the chosen Communication template as you.",
-          implemented: true
-        },
-        {
-          id: "add_internal_note",
-          title: "Add internal note",
-          description: "Writes a notes-from-annotator CIF note. No depositor email. Optional WFM notes star.",
-          implemented: true
-        },
-        {
-          id: "set_internal_notes_flag",
-          title: "Enable or disable internal notes",
-          description: "Sets NOTES_FLAGGING_STATUS and rebuilds the WFM notify flags (yellow notes star).",
-          implemented: true
-        },
-        { id: "unlock_depui", title: "Unlock DepUI", description: "Stays on Playwright for now.", implemented: false }
-      ]
-    },
-    {
       slug: "deposition-interface",
-      title: "Deposition Interface",
-      navTitle: "DepUI",
+      title: "depUI",
+      navTitle: "depUI",
       blurb: "DepUI completion steps via deposit helpers (no browser).",
       actions: [
         {
@@ -173,22 +109,130 @@
       ]
     },
     {
-      slug: "level-2",
-      title: "Level 2",
-      navTitle: "Level 2",
-      blurb: "Queue Run, Run+UI, or Restart on the workflow engine.",
+      slug: "depui-controls",
+      title: "depUI controls",
+      navTitle: "depUI controls",
+      blurb: "WFM Summary controls for submit, upload, and rerunning depWF.",
       actions: [
         {
-          id: "run_or_restart_level2_module",
-          title: "Run or Restart a module",
-          description: "Queues restartGoWF for each ID. Does not wait for the module to finish.",
+          id: "allow_submit",
+          title: "Allow submit",
+          description:
+            "Same as WFM Summary Allow submit: writes submitOK.pkl so the depositor can submit incomplete data. Skips IDs already allowed.",
+          implemented: true,
+          confirm:
+            "Are you sure you want to do this, it will allow a depositor to submit incomplete data"
+        },
+        {
+          id: "block_submit",
+          title: "Block submit",
+          description:
+            "Same as WFM Summary Block submit: removes submitOK.pkl so incomplete submission is blocked again. Skips IDs already blocked.",
+          implemented: true,
+          confirm:
+            "Are you sure you want to do this, it will block submission if incomplete (this is normal)"
+        },
+        {
+          id: "allow_upload",
+          title: "Allow upload",
+          description:
+            "Same as WFM Summary Allow upload: writes uploadOK.pkl so the depositor can continue after a bad/incomplete upload. Skips IDs already allowed.",
+          implemented: true,
+          confirm: "Are you sure you want to do this, it will allow a depositor to upload bad data"
+        },
+        {
+          id: "prevent_upload",
+          title: "Prevent upload",
+          description:
+            "Same as WFM Summary Prevent upload: removes uploadOK.pkl so bad uploads block DepUI editing again. Skips IDs already prevented.",
+          implemented: true,
+          confirm: "Are you sure you want to do this, it will prevent a depositor to upload bad data"
+        },
+        {
+          id: "rerun_depwf",
+          title: "Rerun depWF",
+          description:
+            "Same as WFM Summary Rerun depWF: re-queues deposition-phase workflow (ligands/validation on upload). Does not work for annotation workflows.",
+          implemented: true,
+          confirm:
+            "Are you sure you want to do this, it will restart the deposition WF (it will not work for annotation)"
+        }
+      ]
+    },
+    {
+      slug: "transformer-module",
+      title: "TransMod",
+      navTitle: "TransMod",
+      blurb: "Open TransMod, merge exact MATCH modified residues, then Finish.",
+      actions: [
+        {
+          id: "transmod_merge_match_and_finish",
+          title: "Open TransMod, merge MATCH-modified residues, and Finish",
+          description:
+            "Opens waiting TransMod/TransModUI, merges standard amino acid + modification pairs with a unique exact MATCH hit, then Finish. Skips CLOSE MATCH / SUBSTRUCTURE and multi-MATCH instances. Skips IDs that are not waiting at TransMod.",
+          implemented: true
+        }
+      ]
+    },
+    {
+      slug: "ligand-module",
+      title: "LigMod",
+      navTitle: "LigMod",
+      blurb: "Open LigMod, assign Not Assigned ligands as their current CCD, then Finish.",
+      actions: [
+        {
+          id: "ligmod_assign_as_is",
+          title: "Open LigMod, assign all ligands as is, and Finish",
+          description:
+            "Opens waiting LigMod/LigModUI, assigns each Not Assigned ligand group as its current CCD when that ID is a candidate, then Finish. Optional: Force Assign when the CCD is not in the match list. Skips IDs that are not waiting at LigMod.",
+          implemented: true
+        }
+      ]
+    },
+    {
+      slug: "sequence-module",
+      title: "SeqMod",
+      navTitle: "SeqMod",
+      blurb: "Open SeqMod, Save Assignments, then All Done.",
+      actions: [
+        {
+          id: "seqmod_save_and_done",
+          title: "Open SeqMod, Save Assignments, and All Done",
+          description:
+            "Opens waiting SeqMod, loads default selections, Save Assignments, then All Done (closes completed). Skips IDs that are not waiting at SeqMod. Uses default reference selections only.",
+          implemented: true
+        }
+      ]
+    },
+    {
+      slug: "annotation-module",
+      title: "AnnMod",
+      navTitle: "AnnMod",
+      blurb: "Open AnnMod and Finish, or assign assemblies then Finish.",
+      actions: [
+        {
+          id: "annmod_finish",
+          title: "Open AnnMod and Finish",
+          description: "Opens waiting AnnMod for each ID, then Finish. Skips IDs that are not waiting at AnnMod.",
+          implemented: true
+        },
+        {
+          id: "annmod_assign_whole_molecule",
+          title: "Open AnnMod, assign whole molecule as one assembly, and Finish",
+          description: "Opens waiting AnnMod, assigns the whole molecule as one assembly, then Finish in that session.",
+          implemented: true
+        },
+        {
+          id: "annmod_assign_all_monomers",
+          title: "Open AnnMod, assign all monomers, and Finish",
+          description: "Opens waiting AnnMod, assigns all monomer assemblies, then Finish in that session.",
           implemented: true
         }
       ]
     },
     {
       slug: "status-change",
-      title: "Status Module",
+      title: "Status",
       navTitle: "Status",
       blurb: "AUTH, hold date, and reload.",
       actions: [
@@ -207,7 +251,68 @@
         {
           id: "set_auth_validation_letter",
           title: "Set to AUTH and send Validation Letter",
-          description: "Sets AUTH (approval unassigned). Letter is optional; uncheck to AUTH only.",
+          description: "Sets AUTH (approval unassigned). Letter and Remove from my TO DO are optional checkboxes.",
+          implemented: true
+        }
+      ]
+    },
+    {
+      slug: "send-template-message",
+      title: "Communication",
+      navTitle: "Communication",
+      blurb: "Letters and notes sent as you.",
+      actions: [
+        {
+          id: "send_template_message",
+          title: "Send template message",
+          description: "Sends the chosen Communication template as you.",
+          implemented: true
+        },
+        {
+          id: "add_internal_note",
+          title: "Add internal note",
+          description: "Writes a notes-from-annotator CIF note. No depositor email. Optional WFM notes star.",
+          implemented: true
+        },
+        {
+          id: "set_internal_notes_flag",
+          title: "Enable or disable internal notes",
+          description: "Sets NOTES_FLAGGING_STATUS and rebuilds the WFM notify flags (yellow notes star).",
+          implemented: true
+        },
+        { id: "unlock_depui", title: "Unlock DepUI", description: "Stays on Playwright for now.", implemented: false }
+      ]
+    },
+    {
+      slug: "general",
+      title: "WFM",
+      navTitle: "WFM",
+      blurb: "Work Manager actions that are not tied to a specific module.",
+      actions: [
+        {
+          id: "add_to_my_todo",
+          title: "Add to my TO DO",
+          description: "Adds each deposition ID to your Work Manager To Do list.",
+          implemented: true
+        },
+        {
+          id: "remove_from_my_todo",
+          title: "Remove from my TO DO",
+          description: "Removes each deposition ID from the To Do list.",
+          implemented: true
+        }
+      ]
+    },
+    {
+      slug: "level-2",
+      title: "Level 2",
+      navTitle: "Level 2",
+      blurb: "Queue Run, Run+UI, or Restart on the workflow engine.",
+      actions: [
+        {
+          id: "run_or_restart_level2_module",
+          title: "Run or Restart a module",
+          description: "Queues restartGoWF for each ID. Does not wait for the module to finish.",
           implemented: true
         }
       ]
@@ -593,6 +698,17 @@
     if (act.id === "set_auth_validation_letter") {
       html +=
         '<div class="checkbox"><label><input type="checkbox" name="send_letter" value="yes" checked /> Send Validation Letter after AUTH</label></div>';
+      var removeChecked = session && session.auth_remove_from_todo_default ? " checked" : "";
+      html +=
+        '<div class="checkbox"><label><input type="checkbox" name="remove_from_todo" value="yes"' +
+        removeChecked +
+        " /> Remove from my TO DO</label></div>";
+    }
+    if (act.id === "ligmod_assign_as_is") {
+      html +=
+        '<div class="checkbox"><label><input type="checkbox" name="force_assign_if_missing" value="yes" /> Force assign if CCD not in list of match</label></div>';
+      html +=
+        '<p class="help-block">Off by default. When checked, if the current CCD is not offered as a candidate, Force Assigns that CCD (validate + assign; confirmation dialog is UI-only).</p>';
     }
     if (act.id === "send_template_message") {
       html += "<p><strong>Template</strong></p>";
@@ -674,6 +790,14 @@
       }
       if (act.id === "set_auth_validation_letter") {
         fields.send_letter = form.querySelector('input[name="send_letter"]:checked') ? "yes" : "no";
+        fields.remove_from_todo = form.querySelector('input[name="remove_from_todo"]:checked')
+          ? "yes"
+          : "no";
+      }
+      if (act.id === "ligmod_assign_as_is") {
+        fields.force_assign_if_missing = form.querySelector('input[name="force_assign_if_missing"]:checked')
+          ? "yes"
+          : "no";
       }
       if (act.id === "send_template_message") {
         var tmpl = form.querySelector('input[name="message_template_id"]:checked');
@@ -693,6 +817,7 @@
         fields.em_content_type = emType ? emType.value : "";
         fields.dry_run = "yes";
       }
+      if (act.confirm && !window.confirm(act.confirm)) return;
       var btn = form.querySelector('[type=submit]');
       btn.disabled = true;
       post("/console_start", fields)
@@ -908,7 +1033,9 @@
       sessionid: data.sessionid,
       annotator: data.annotator,
       first_name: data.first_name || "",
-      last_name: data.last_name || ""
+      last_name: data.last_name || "",
+      site_id: data.site_id || "",
+      auth_remove_from_todo_default: !!data.auth_remove_from_todo_default
     });
     renderHeader();
     renderNav();
